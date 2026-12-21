@@ -83,3 +83,74 @@ assert.equal(shouldRun(null),false);
                 cwd=path,
                 check=True,
             )
+
+    def test_samoa_skipped_day(self):
+        r = plan("Pacific/Apia", "12:00", date(2011, 12, 29), 3, gap="skip")
+        self.assertEqual([x[2] for x in r["calendar"]], ["normal", "skipped", "normal"])
+        self.assertEqual(len(r["minutes"]), 2)
+
+    def test_exclude_before_gap_resolution(self):
+        result = plan(NY, "02:30", spring, 1, exclude=[spring])
+        self.assertEqual(result["calendar"][0][2], "excluded")
+
+    def test_overlapping_utc_triggers(self):
+        r = plan(NY, "10:00", date(2026, 3, 7), 2, also=["09:00"])
+        self.assertEqual(len(r["crons"]), 3)
+        self.assertEqual(len(r["minutes"]), 4)
+        self.assertEqual(r["calendar"][0][1], "09:00")
+
+    def test_partial_write_cleanup(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "out"
+            with (
+                patch.object(Path, "write_bytes", side_effect=[1, OSError()]),
+                self.assertRaises(OSError),
+            ):
+                write(plan("UTC", "00:00", fall, 1), out)
+            self.assertFalse(out.exists())
+
+    @unittest.skipUnless(shutil.which("node"), "requires Node.js")
+    def test_guard_against_independent_local_calendar_for_every_minute(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / "out"
+            write(
+                plan(
+                    NY,
+                    "01:30",
+                    date(2026, 1, 1),
+                    365,
+                    also=["18:15"],
+                    exclude=[date(2026, 7, 2)],
+                    fold="both",
+                    gap="skip",
+                ),
+                folder,
+            )
+            subprocess.run(
+                [
+                    "node",
+                    "--input-type=module",
+                    "-e",
+                    """
+import {shouldRun,nextRunAfter} from './guard.mjs';
+import assert from 'node:assert/strict';
+const begin=Date.UTC(2026,0,1,5), end=Date.UTC(2027,0,1,5);
+let next=nextRunAfter(begin-1);
+for(let t=begin;t<end;t+=60000){
+  const d=new Date(t),h=d.getHours(),m=d.getMinutes();
+  const expected=((h===1 && m===30)||(h===18 && m===15)) && !(d.getMonth()===6&&d.getDate()===2);
+  assert.equal(shouldRun(t+59999),expected);
+  if(expected){assert.equal(next,t); next=nextRunAfter(t);}
+}
+assert.equal(next,null);
+assert.equal(nextRunAfter(NaN),null);
+assert.equal(shouldRun("1"),false);
+""",
+                ],
+                cwd=folder,
+                env={**__import__("os").environ, "TZ": NY},
+                check=True,
+                timeout=30,
+            )
