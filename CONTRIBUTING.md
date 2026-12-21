@@ -1,10 +1,28 @@
 # Contributing to Worker Clockplan
 
-Add a test covering a skipped calendar day in Pacific/Apia. Check both the CSV and the generated module with Node.js.
+Use Python 3.11 or later and a virtual environment. Start with invented data in a temporary directory. Keep real mail, lists, credentials, logs and personal paths out of the repository.
 
-Use a short, invented input that someone else can run offline. Keep live exports, personal data, identifiers and credentials out of issues, commits and logs. Use `example.test` for mail and URLs.
+```sh
+python3 -m worker_clockplan --demo
+python3 -m unittest -v
+python3 tools/load_check.py
+python3 -m pip install ruff==0.17.8
+ruff check .
+ruff format --check .
+```
 
-1. Fork the project and create a feature branch.
-2. Add a regression case to `test_clock.py`. Show the expected output and what happens today.
-3. Run `python3 -m unittest -v` and the README example. Keep the runtime dependency-free.
-4. In your pull request, explain the behavior change and any effect on existing scripts. Update the example if output changes.
+Install tzdata if needed. Use Node.js 24 to include both live JavaScript guard tests.
+
+## Two small starting points
+
+1. Add a leap-day weekday filter case. Assert both the exact UTC minute and the local date in the calendar.
+2. Exercise nextRunAfter immediately before and after the second occurrence of a repeated time.
+
+Start at [`plan`](worker_clockplan.py) and the existing [unit tests](test_clock.py). Use [test_cli.py](test_cli.py) to cover exit status and visible output from a separate working directory.
+
+## Before opening a pull request
+
+- Reproduce the previous behavior with a focused test. Include one case that should pass and one that should fail.
+- Explain which input or decision changed. Keep report keys compatible or document the migration. Add a synthetic example for new CLI flags.
+- Run the commands above. Build the single-file app with `python3 tools/build_zipapp.py` and check `python3 -I dist/worker-clockplan.pyz --demo`.
+- Report security problems [privately](SECURITY.md). For ordinary bugs include OS, Python version, exact command and a tiny invented reproduction.
