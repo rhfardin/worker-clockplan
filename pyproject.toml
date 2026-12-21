@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "worker-clockplan"
+version = "0.1.0"
+description = "Compile a local wall time into UTC Worker cron triggers, a bounded JavaScript guard and a DST audit calendar."
+requires-python = ">=3.11"
+readme = "README.md"
+license = "MIT"
+
+[project.scripts]
+worker-clockplan = "worker_clockplan:main"
+
+[project.urls]
+Repository = "https://github.com/rhfardin/worker-clockplan"
+
+[tool.setuptools]
+py-modules = ["worker_clockplan"]
