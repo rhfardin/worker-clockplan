@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 
 def plan(
@@ -264,7 +264,12 @@ def main(argv=None):
     p.add_argument(
         "--warn-days", type=int, help="Flag plans ending within this many days"
     )
+    p.add_argument(
+        "--max-runs", type=int, help="Cap scheduled executions across the entire plan"
+    )
     a = p.parse_args(argv)
+    if a.max_runs is not None and a.max_runs < 0:
+        p.error("Expected a nonnegative run budget")
     if a.warn_days is not None and (a.warn_days < 0 or not a.as_of):
         p.error("--warn-days requires --as-of and a nonnegative threshold")
     if a.max_triggers is not None and a.max_triggers < 1:
@@ -315,6 +320,9 @@ def main(argv=None):
         report = summary(
             result, drift, a.as_of, a.warn_days or 0, a.max_triggers, a.allow_empty
         )
+        if a.max_runs is not None and report["runs"] > a.max_runs:
+            report["issues"].append("run_budget")
+            report["review"] = True
         if a.out and not report["review"]:
             write(result, a.out)
     except ZoneInfoNotFoundError:

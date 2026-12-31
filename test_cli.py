@@ -14,6 +14,16 @@ SAMPLES = ROOT / "examples"
 
 
 class Command(unittest.TestCase):
+    def test_run_budget(self):
+        r = json.loads(self.generate("--max-runs", "2", code=1))
+        self.assertIn("run_budget", r["issues"])
+        self.assertFalse(self.out.exists())
+        self.generate("--max-runs", "3")
+        self.run_cli(1, "--verify", self.out, "--max-runs", "0")
+
+    def test_negative_run_budget(self):
+        self.run_cli(2, "--demo", "--max-runs", "-1")
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

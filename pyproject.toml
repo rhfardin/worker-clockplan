@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "worker-clockplan"
-version = "0.2.0"
+version = "0.3.0"
 description = "Compile a local wall time into UTC Worker cron triggers, a bounded JavaScript guard and a DST audit calendar."
 requires-python = ">=3.11"
 readme = "README.md"

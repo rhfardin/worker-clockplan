@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.0
+
+Set `--max-runs N` to cap the number of scheduled executions across the entire plan, including repeated times. This also works with `--verify`. A plan over budget returns review with `run_budget` and skips output generation. Zero is a valid budget.
+
 ## 0.2.0
 
 Schedule multiple times and skip local dates. Check trigger budgets, empty schedules, renewal deadlines and the consistency of generated files. The JavaScript guard now reports the next scheduled instant.

@@ -2,18 +2,18 @@
 
 Keep a scheduled Worker at 09:00 local time across clock changes. Generate UTC triggers, an exact-minute JavaScript guard and a calendar that a teammate can review before deployment.
 
-[![Checks](https://github.com/rhfardin/worker-clockplan/actions/workflows/checks.yml/badge.svg)](https://github.com/rhfardin/worker-clockplan/actions/workflows/checks.yml) · [MIT](LICENSE) · Python 3.11+ · [v0.2.0](https://github.com/rhfardin/worker-clockplan/releases/tag/v0.2.0)
+[![Checks](https://github.com/rhfardin/worker-clockplan/actions/workflows/checks.yml/badge.svg)](https://github.com/rhfardin/worker-clockplan/actions/workflows/checks.yml) · [MIT](LICENSE) · Python 3.11+ · [v0.3.0](https://github.com/rhfardin/worker-clockplan/releases/tag/v0.3.0)
 
 ## Try it in under a minute
 
-Download [`worker-clockplan.pyz`](https://github.com/rhfardin/worker-clockplan/releases/download/v0.2.0/worker-clockplan.pyz) and run the built-in synthetic example with Python 3.11 or later. The demo reads no customer files and writes no output files.
+Download [`worker-clockplan.pyz`](https://github.com/rhfardin/worker-clockplan/releases/download/v0.3.0/worker-clockplan.pyz) and run the built-in synthetic example with Python 3.11 or later. The demo reads no customer files and writes no output files.
 
 ```sh
 python3 worker-clockplan.pyz --demo
 python3 worker-clockplan.pyz --help
 ```
 
-The [release](https://github.com/rhfardin/worker-clockplan/releases/tag/v0.2.0) also includes a wheel, source archive and `SHA256SUMS`. Compare the download with the matching digest before running. The examples below use a source checkout. Replace `python3 worker_clockplan.py` with `python3 worker-clockplan.pyz` to use the archive with your own files.
+The [release](https://github.com/rhfardin/worker-clockplan/releases/tag/v0.3.0) also includes a wheel, source archive and `SHA256SUMS`. Compare the download with the matching digest before running. The examples below use a source checkout. Replace `python3 worker_clockplan.py` with `python3 worker-clockplan.pyz` to use the archive with your own files.
 
 On machines without an IANA database, run `python3 -m pip install tzdata` first.
 
@@ -83,3 +83,7 @@ python3 tools/load_check.py
 ```
 
 See [release changes](CHANGELOG.md), [operating limits and private reporting](SECURITY.md) and [starter tasks for contributors](CONTRIBUTING.md).
+
+## New in 0.3.0
+
+Set `--max-runs N` to cap the number of scheduled executions across the entire plan, including repeated times. This also works with `--verify`. A plan over budget returns review with `run_budget` and skips output generation. Zero is a valid budget.
